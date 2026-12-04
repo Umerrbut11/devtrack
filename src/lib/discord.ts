@@ -3,8 +3,22 @@ const DISCORD_WEBHOOK_REGEX =
   /^https:\/\/discord\.com\/api\/webhooks\/\d+\/[\w-]+$/;
 const MAX_RETRIES = 1;
 
+/**
+ * Returns true when the value is a Discord webhook URL that
+ * sendDiscordWebhook() will accept. Routes should use this instead of
+ * their own checks so they reject the same URLs the sender rejects.
+ * @param webhookUrl - The value to check.
+ */
+export function isValidDiscordWebhookUrl(
+  webhookUrl: unknown
+): webhookUrl is string {
+  return (
+    typeof webhookUrl === "string" && DISCORD_WEBHOOK_REGEX.test(webhookUrl)
+  );
+}
+
 function validateWebhookUrl(webhookUrl: string) {
-  if (!DISCORD_WEBHOOK_REGEX.test(webhookUrl)) {
+  if (!isValidDiscordWebhookUrl(webhookUrl)) {
     throw new Error("Invalid Discord webhook URL");
   }
 }
